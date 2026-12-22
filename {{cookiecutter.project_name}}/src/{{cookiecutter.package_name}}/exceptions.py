@@ -1,16 +1,10 @@
 class CodedError(Exception):
-    """Exception with an error code."""
+    """An error that ends the console script with its own exit code."""
 
-    exit_code = None
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    exit_code: int = 1
 
 
 class UnknownError(CodedError):
-    """Exception to signal an unknown error."""
+    """An error the application did not expect."""
 
     exit_code = 1
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)

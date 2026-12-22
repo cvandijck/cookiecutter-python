@@ -1,58 +1,44 @@
 import argparse
 import logging
+import sys
 from pathlib import Path
 
-from {{cookiecutter.package_name}} import __version__
-from {{cookiecutter.package_name}}.resources import get_resource_path
-from {{cookiecutter.package_name}}.exceptions import CodedError, UnknownError
+from {{ cookiecutter.package_name }} import __version__
+from {{ cookiecutter.package_name }}.exceptions import CodedError
+from {{ cookiecutter.package_name }}.logging import configure_logging, convert_logging_level
+
+LOGGER = logging.getLogger('{{ cookiecutter.package_name }}')
 
 
-LOGGER = logging.getLogger(name='{{cookiecutter.package_name}}')
+def run(input_file: Path, output_file: Path) -> None:
+    LOGGER.info(f'Running {{ cookiecutter.package_name }} {__version__}')
+    LOGGER.info(f'Reading {input_file}, writing {output_file}')
+    # ADD YOUR CODE HERE
+    LOGGER.info('Done')
 
 
-def process(input_file: Path, output_file: Path, log_file: Path):
-    """Function to call the application's functionality.
-
-    Args:
-        input_file: path to input file
-        output_file: path to write output
-        log_file: path to store log file
-
-    Raises:
-        UnknownError: raised when an unspecified exception was thrown by our application
-
-    """
-    LOGGER.info(f'Running {{cookiecutter.package_name}} {__version__}')
-
-    try:
-        # ADD YOUR CODE HERE
-        ...
-    except Exception as e:
-        LOGGER.error(f'Unknown exception raised\n{str(e)}')
-        raise UnknownError from e
-    # ADD SPECIFIC EXCEPTIONS WITH ASSIGNED EXIT CODES
-
-    LOGGER.info('Exiting successfully')
-
-
-def main():
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog=f'{{cookiecutter.package_name}} {__version__}',
-        description='{{cookiecutter.short_description}}',
+        prog='{{ cookiecutter.package_name }}',
+        description='{{ cookiecutter.short_description }}',
     )
-    parser.add_argument('input_file', help='Input file to run {{cookiecutter.package_name}}')
-    parser.add_argument('output_file', help='Output of {{cookiecutter.package_name}} will be written here')
+    parser.add_argument('input_file', type=Path, help='File to read')
+    parser.add_argument('output_file', type=Path, help='File to write the result to')
+    parser.add_argument('--log-file', type=Path, help='Also write the log to this file')
+    parser.add_argument('--log-level', default='INFO', help='DEBUG, INFO, WARNING or ERROR')
+    parser.add_argument('--version', action='version', version=f'%(prog)s {__version__}')
+    return parser
 
-    args = parser.parse_args()
-    input_file = args.input_file
-    output_file = args.output_file
+
+def main() -> None:
+    args = build_parser().parse_args()
+    configure_logging(level=convert_logging_level(args.log_level), log_file_path=args.log_file)
 
     try:
-        process(input_file, output_file)
-    except CodedError as e:
-        LOGGER.error(e)
-        exit(e.exit_code)
-    # HANDLE SPECIFIC EXCEPTIONS AND EXIT WITH THEIR EXIT CODES
+        run(input_file=args.input_file, output_file=args.output_file)
+    except CodedError as error:
+        LOGGER.error(error)
+        sys.exit(error.exit_code)
 
 
 if __name__ == '__main__':
