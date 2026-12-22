@@ -1,16 +1,29 @@
-FROM python:{{ cookiecutter.minimal_python_version }}
+# The package and its locked runtime dependencies, installed with uv; dev tools stay out.
+FROM ghcr.io/astral-sh/uv:python{{ cookiecutter.minimal_python_version }}-bookworm-slim
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_NO_DEV=1
 
-ADD ./src ./src
-ADD ./app ./app
+# Dependencies first, in their own layer: it is rebuilt only when uv.lock changes.
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --locked --no-install-project
 
-RUN pip install -U pip wheel -r ./app/requirements.txt
+# The build context has no .git, so setuptools-scm takes the version from here
+# (`make build-docker` passes the one from the git tags).
+ARG VERSION=0.0.0+unknown
+COPY . /app
+RUN --mount=type=cache,target=/root/.cache/uv \
+    SETUPTOOLS_SCM_PRETEND_VERSION=${VERSION} uv sync --locked --no-editable
 
-# Setup an app user so the container doesn't run as the root user
-RUN useradd app
+ENV PATH="/app/.venv/bin:$PATH"
+
+# Run as an unprivileged user, not root.
+RUN useradd --create-home app
 USER app
 
-ENTRYPOINT ["python", "./app/app.py"]
+ENTRYPOINT ["{{ cookiecutter.package_name }}"]
