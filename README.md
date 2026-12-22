@@ -1,15 +1,46 @@
-# Cookiecutter template
+# cookiecutter-python
 
-## Intro
-This template is meant as a basis for all python projects with a predefined structure for your python package.
+A [cookiecutter](https://github.com/cookiecutter/cookiecutter) template for Python projects: a `src/` package managed with uv, checked with Ruff, ty and pytest, released from git tags, and set up for working with coding agents.
 
 ## Getting started
-To create a new project, install cookiecutter with pip and run cookiecutter referencing either a local clone or the git repository of this template:
 
 ```console
-python -m pip install cookiecutter
+uv tool install cookiecutter
 cookiecutter https://github.com/cvandijck/cookiecutter-python
+cd <project_name>
+make install
+make test
 ```
 
-Cookiecutter will ask information about the project, such as the project and package name.
-From this information, a complete structure is created for the (imo) ideal python project.
+Cookiecutter asks for the project details:
+
+| Option | What it sets |
+| --- | --- |
+| `project_name` | The folder and title. The package name (`package_name`) and the distribution and Docker names (hyphenated) follow from it. |
+| `minimal_python_version` | `requires-python`, Ruff's target, the CI version and the Docker base image. The weekly workflow tests every newer version up to 3.14. |
+| `github_owner`, `url` | The repository the badges, project URLs and changelog links point at. |
+| `license` | BSD-3-Clause, or a restricted use-by-permission license. |
+| `publish_to_pypi` | Adds a PyPI trusted-publishing job to the release workflow. |
+| `initialize_repo` | Commits the generated project and pushes it to `url`. The project is always made a git repository, because setuptools-scm reads the version from it. |
+
+## What you get
+
+- **Package**: `src/<package>/` with a console entry point (`__main__.py`), logging setup, exit-code errors and a data folder; the version comes from git tags through setuptools-scm.
+- **Tooling**: uv with a lock file, a Makefile (`make help`), and pre-commit hooks for uv-lock, Ruff, ty, gitleaks and file checks.
+- **Tests**: pytest with xdist, a `slow` marker that `make test` skips, and tests for the version, the entry points, the console script and logging.
+- **CI** (GitHub Actions): `checks` on pull requests and `main` (pre-commit, tests, wheel build); a weekly run on newer Python versions; Dependabot updates for Actions and `uv.lock` in one weekly PR.
+- **Releases**: a **Tag release** workflow you run from the Actions tab, and a **Release** workflow that refuses a tag without its CHANGELOG section, runs the full checks, builds once and publishes a GitHub release with the changelog section as notes (and PyPI, when chosen). See `docs/releasing.md` in the generated project.
+- **Docker**: a uv-based image built from `uv.lock`, running the console script as an unprivileged user.
+- **Agent and team workflow**: `AGENTS.md` (issues, branch names, Conventional Commits, pull requests, merging instead of rebasing), `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`, `docs/agents/`, and Claude Code skills: `next` (pick the session's work), `wrap-up` (record what a session settled) and `auto-review` (review a pull request against the standards and its issue).
+
+## After generating
+
+Set up the GitHub repository once, as "One-time setup on GitHub" in the generated `docs/releasing.md` lists: a ruleset that requires the `checks` status on `main`, the issue labels, and, with `publish_to_pypi`, the PyPI trusted publisher and its `pypi` environment.
+
+## Developing the template
+
+The **Run cookiecutter** workflow generates projects with the default options and with PyPI publishing on, then installs, checks, tests and builds each one, and builds and runs its Docker image. To try a change locally:
+
+```console
+cookiecutter . --no-input -o ../generated
+```
