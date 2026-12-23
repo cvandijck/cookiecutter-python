@@ -3,15 +3,22 @@
 	"package_name": "{{ cookiecutter.project_name.lower().replace(' ', '_').replace('-', '_') }}",
 	"__project_name_hyphenated": "{{ cookiecutter.package_name.replace('_', '-') }}",
 	"package_release": "{% now 'local', '%Y' %}",
-	"minimal_python_version": "3.11",
-	"__minimal_python_version_short": "{{ cookiecutter.minimal_python_version.replace('.', '') }}",
+	"minimal_python_version": "3.12",
 	"author": "Christophe Van Dijck",
 	"email": "christophe.vdijck@gmail.com",
 	"short_description": "This project is for...",
-	"url": "https://github.com/cvandijck/{{ cookiecutter.project_name.lower() }}",
+	"github_owner": "cvandijck",
+	"url": "https://github.com/{{ cookiecutter.github_owner }}/{{ cookiecutter.__project_name_hyphenated }}",
 	"license": [
 		"BSD-3-Clause",
 		"Restricted (Use by Permission Only)"
 	],
-	"initialize_repo": false
+	"publish_to_pypi": false,
+	"initialize_repo": false,
+	"__prompts__": {
+		"minimal_python_version": "Minimal Python version (X.Y)",
+		"github_owner": "GitHub user or organization that will own the repository",
+		"publish_to_pypi": "Publish releases to PyPI (trusted publishing)?",
+		"initialize_repo": "Make the first commit and push it to the GitHub url?"
+	}
 }

@@ -1,40 +1,65 @@
-# {{cookiecutter.project_name}}
+# {{ cookiecutter.project_name }}
 
-{{cookiecutter.short_description}}
+<p>
+  <a href="{{ cookiecutter.url }}/actions/workflows/test.yaml"><img alt="CI" src="{{ cookiecutter.url }}/actions/workflows/test.yaml/badge.svg?branch=main"></a>
+  <a href="{{ cookiecutter.url }}/actions/workflows/weekly.yaml"><img alt="Weekly" src="{{ cookiecutter.url }}/actions/workflows/weekly.yaml/badge.svg?branch=main"></a>
+  <img alt="Python {{ cookiecutter.minimal_python_version }}+" src="https://img.shields.io/badge/python-{{ cookiecutter.minimal_python_version }}%2B-blue">
+  <img alt="Status: alpha" src="https://img.shields.io/badge/status-alpha-orange">
+</p>
 
-More information can be found on the project's [website]({{cookiecutter.url}}).
+{{ cookiecutter.short_description }}
 
 ## Installation
 
-*Add information on how to install {{cookiecutter.package_name}}.*
-
-You can install {{cookiecutter.package_name}} using the distributed wheel via pip:
-```console
-python -m pip install {{cookiecutter.package_name}}-0.0.0-py3-non-any.whl
-```
-
-This installation should automatically pull and install all required dependencies from PyPI. In the case of custom 
-dependencies, you can direct pip to a local server:
+{% if cookiecutter.publish_to_pypi -%}
+Install {{ cookiecutter.project_name }} from PyPI:
 
 ```console
-python -m pip install {{cookiecutter.package_name}}-0.0.0-py3-none-any.whl --find-links .\dependencies
+python -m pip install {{ cookiecutter.__project_name_hyphenated }}
 ```
 
-## Getting Started
+Or install the wheel from a [GitHub release]({{ cookiecutter.url }}/releases):
+{%- else -%}
+Install the wheel from a [GitHub release]({{ cookiecutter.url }}/releases):
+{%- endif %}
 
-*Add information on the typical use of {{cookiecutter.package_name}}, either as library or as a console script.*
+```console
+python -m pip install {{ cookiecutter.package_name }}-0.1.0-py3-none-any.whl
+```
 
-Import the {{cookiecutter.package_name}} library in python:
+## Getting started
+
+*Describe the typical use of {{ cookiecutter.package_name }}, as a library or as a console script.*
+
+Import the library in Python:
+
 ```python
-import {{cookiecutter.package_name}}
+import {{ cookiecutter.package_name }}
 ```
 
-Display the help page of the console script:
+Run the console script:
+
 ```console
-{{cookiecutter.package_name}} -h
+{{ cookiecutter.package_name }} --help
+{{ cookiecutter.package_name }} input.txt output.txt --log-file run.log
 ```
 
-Execute the console script:
+## Development
+
+You need [uv](https://docs.astral.sh/uv/) and `make`.
+
 ```console
-{{cookiecutter.package_name}} arg1 arg2 --optional_arg arg3
+make install   # environment, project and pre-commit hooks
+make test      # tests without the slow ones; make test-all runs them too
+make pre-commit
+make help      # every task
 ```
+
+- How code is written: [CODING_STANDARDS.md](CODING_STANDARDS.md)
+- How issues, branches, commits and pull requests work, for people and agents: [AGENTS.md](AGENTS.md)
+- Versions and releases: [docs/releasing.md](docs/releasing.md)
+- Domain terms and decisions: [GLOSSARY.md](GLOSSARY.md), [docs/adr/](docs/adr/)
+
+## License
+
+{% if cookiecutter.license == 'BSD-3-Clause' %}BSD 3-Clause; see [LICENSE](LICENSE).{% else %}Restricted: use by permission only; see [LICENSE](LICENSE).{% endif %}

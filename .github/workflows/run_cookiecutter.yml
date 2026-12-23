@@ -1,52 +1,78 @@
+# Generate a project from the template, then install, check, test and build it, and build and run
+# its Docker image: the generated project must pass its own CI from the first commit.
+
 name: Run cookiecutter
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  PYTHON_VERSION: 3.11
   PROJECT_DIR: ./generated
   PROJECT_NAME: MyProject
 
 jobs:
-  default_arguments:
-    name: Run cookiecutter with defaults
+  generate:
+    name: generate (${{ matrix.name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: defaults
+            options: ""
+          - name: pypi, restricted license
+            options: publish_to_pypi=yes license="Restricted (Use by Permission Only)"
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-python@v5.1.0
-        with:
-          python-version: ${{env.PYTHON_VERSION}}
+      - uses: actions/checkout@v7
+
       - name: Install uv
-        uses: astral-sh/setup-uv@v5
-        with:
-          # Fix to uv version of winget
-          version: "0.5.8"
-      - name: Install dependencies
-        run: |
-            uv tool install cookiecutter
+        uses: astral-sh/setup-uv@v10.4.2 # no moving major tag after v7
+
+      - name: Install cookiecutter
+        run: uv tool install cookiecutter
+
       - name: Run cookiecutter
+        run: cookiecutter . --no-input project_name="$PROJECT_NAME" ${{ matrix.options }} -o "$PROJECT_DIR"
+
+      - name: List the generated files
+        run: tree -a -I .git "$PROJECT_DIR"
+
+      - name: Install the project
+        working-directory: ${{ env.PROJECT_DIR }}/${{ env.PROJECT_NAME }}
+        run: make install
+
+      # pre-commit checks tracked files only; uv.lock now exists, so the uv-lock hook passes.
+      - name: Pre-commit checks
+        working-directory: ${{ env.PROJECT_DIR }}/${{ env.PROJECT_NAME }}
         run: |
-            cookiecutter . --no-input project_name="$PROJECT_NAME" minimal_python_version="$PYTHON_VERSION" -o $PROJECT_DIR --verbose
-      - name: List files in the repository
+          git add -A
+          make pre-commit
+
+      - name: Tests
+        working-directory: ${{ env.PROJECT_DIR }}/${{ env.PROJECT_NAME }}
+        run: make test-all
+
+      - name: Build wheel
+        working-directory: ${{ env.PROJECT_DIR }}/${{ env.PROJECT_NAME }}
+        run: make build-wheels
+
+      - name: Release notes gate refuses an unreleased version
+        working-directory: ${{ env.PROJECT_DIR }}/${{ env.PROJECT_NAME }}
+        run: "! python3 scripts/changelog_section.py v0.1.0"
+
+      - name: Build and run the Docker image
+        working-directory: ${{ env.PROJECT_DIR }}/${{ env.PROJECT_NAME }}
         run: |
-            tree $PROJECT_DIR
-      - name: Create new environment
-        run: |
-            cd $PROJECT_DIR/$PROJECT_NAME
-            make create-env
-      - name: Install new package
-        run: |
-            cd $PROJECT_DIR/$PROJECT_NAME
-            make install-project
-      - name: Test new package
-        run: |
-            cd $PROJECT_DIR/$PROJECT_NAME
-            make test
-      - name: Build new package
-        run: |
-            cd $PROJECT_DIR/$PROJECT_NAME
-            make build-wheels
+          make build-docker
+          docker run --rm myproject --version

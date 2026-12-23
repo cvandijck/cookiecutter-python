@@ -1,40 +1,37 @@
-import logging
+"""Turn the generated folder into a git repository, and optionally push its first commit.
+
+The repository is needed from the start: setuptools-scm reads the version from git, and
+`make install` installs the pre-commit hooks into it.
+"""
+
+import shutil
 import subprocess
 import sys
 
-LOGGER = logging.getLogger(__name__)
-
-INITIALIZE_REPO = {{cookiecutter.initialize_repo}}
+INITIALIZE_REPO = '{{ cookiecutter.initialize_repo }}' == 'True'
 DEFAULT_BRANCH_NAME = 'main'
-REPO_URL = '{{cookiecutter.url}}.git'
+REPO_URL = '{{ cookiecutter.url }}.git'
 
 
-def _execute_command(command: list[str]):
-    LOGGER.debug(' '.join(command))
-    subprocess.run(command, capture_output=True, check=True)
+def run_git(*args: str) -> None:
+    subprocess.run(['git', *args], capture_output=True, check=True)
 
 
-def is_git_installed() -> bool:
-    try:
-        _execute_command(['git', '--version'])
-        return True
-    except Exception:
-        return False
+def main() -> None:
+    if shutil.which('git') is None:
+        if INITIALIZE_REPO:
+            sys.exit('error: git is not installed, so the repository cannot be initialized')
+        print('warning: git is not installed; run `git init` before `make install`')
+        return
 
+    run_git('init', '--initial-branch', DEFAULT_BRANCH_NAME)
 
-def initialize_repo(repo_url: str, branch: str):
-    _execute_command(['git', 'init'])
-    _execute_command(['git', 'add', '.'])
-    _execute_command(['git', 'commit', '-m', 'cookiecutter structure'])
-    _execute_command(['git', 'branch', '-M', branch])
-    _execute_command(['git', 'remote', 'add', 'origin', repo_url])
-    _execute_command(['git', 'push', '-u', 'origin', branch])
+    if INITIALIZE_REPO:
+        run_git('add', '.')
+        run_git('commit', '-m', 'chore: generate the project from cookiecutter-python')
+        run_git('remote', 'add', 'origin', REPO_URL)
+        run_git('push', '-u', 'origin', DEFAULT_BRANCH_NAME)
 
 
 if __name__ == '__main__':
-    if INITIALIZE_REPO and not is_git_installed():
-        LOGGER.error('git is not installed')
-        sys.exit(1)
-
-    if INITIALIZE_REPO:
-        initialize_repo(repo_url=REPO_URL, branch=DEFAULT_BRANCH_NAME)
+    main()

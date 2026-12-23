@@ -1,72 +1,17 @@
-##  RUFF  ##
+# Ruff settings for the template's own Python (hooks/). The generated project has its own in
+# {{cookiecutter.project_name}}/pyproject.toml.
 [tool.ruff]
-extend-exclude = [
-    '.git',        # No need to traverse our git directory
-    '__pycache__', # There's no value in checking cache directories
-    '**/*_depr',   # Ignore deprecated dirs
-    '*_depr',      # Ignore deprecated files
-]
-line-length = 120 # Set max line length
-target-version = 'py39' # Specify our minimal target version
+extend-exclude = ['{{cookiecutter.project_name}}']
+line-length = 100
+target-version = 'py312'
 
 [tool.ruff.lint]
-select = [
-    'F',   # pyflakes
-    'E',   # pycodestyle
-    'W',   # pycodestyle
-    'C90', # mccabe
-    'I',   # isort
-    'N',   # pep8-naming
-    'D',   # pydocstyle
-    'A',   # flake8-builtins
-    'B',   # flake8-bugbear
-    'Q0',  # flake8-quotes
-    'C4',  # flake8-comprehensions
-]
-
-extend-select = []
-
-ignore = [
-    'E266', # too many leading ‘#’ for block comment
-    'E501', # line length violations
-    'E731', # usage of lambda expressions
-    'D1',   # docstrings
-]
-
-unfixable = [
-    'B',    # Avoid trying to fix flake8-bugbear (B) violations.
-    'F401', # Avoid fixing unused imports during development
-]
-
-[tool.ruff.lint.mccabe]
-max-complexity = 50 # McCabe complexity threshold, should we test on this?
-
-[tool.ruff.lint.per-file-ignores]
-'__init__.py' = [
-    'E402', # Ignore E402 (import violations) in all `__init__.py` files.
-]
+select = ['F', 'E', 'W', 'I', 'N', 'B', 'Q0', 'C4', 'UP']
 
 [tool.ruff.lint.flake8-quotes]
 docstring-quotes = 'double'
 inline-quotes = 'single'
 multiline-quotes = 'double'
 
-[tool.ruff.lint.isort]
-known-local-folder = ['{{cookiecutter.package_name}}']
-force-wrap-aliases = true
-
-[tool.ruff.lint.pydocstyle]
-convention = 'google' # Specify docstring convention for pydocstyle
-
 [tool.ruff.format]
 quote-style = 'single'
-indent-style = 'space'
-docstring-code-format = false
-
-##  PYTEST  ##
-[tool.pytest.ini_options]
-minversion = '6.0'
-addopts = ['-ra', '-vv']
-log_cli = true
-log_cli_level = 'INFO'
-testpaths = ['tests']

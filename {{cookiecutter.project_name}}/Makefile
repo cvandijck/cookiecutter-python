@@ -1,55 +1,66 @@
-ifeq ($(OS), Windows_NT)
-	MAKE_OS := Windows
-else
-	MAKE_OS := Linux
-endif
-
 PYTHON_VERSION = {{ cookiecutter.minimal_python_version }}
 VENV_NAME = .venv
 DOCKER_TAG = {{ cookiecutter.__project_name_hyphenated }}
 
 BUILD_DIR = ./_build
 BUILD_WHEEL_DIR = $(BUILD_DIR)/wheel
-BUILD_TEST_DIR = $(BUILD_DIR)/test
 
 UV = uv
-CREATE_ENV_CMD=$(UV) venv --python $(PYTHON_VERSION) $(VENV_NAME) --seed
-ifeq ($(MAKE_OS), Windows)
-	PYTHON = $(VENV_NAME)\Scripts\python
-	ACTIVATE = $(VENV_NAME)\Scripts\activate
-else
-	PYTHON = $(VENV_NAME)/bin/python
-	ACTIVATE = source $(VENV_NAME)/bin/activate
-endif
 
-PIP = $(RUN_MODULE) pip
+.DEFAULT_GOAL := help
+
+.PHONY: help install create-env install-project update-project install-pre-commit test test-all pre-commit version build-wheels install-wheels build-docker run-app run-docker publish-wheels
+
+help:
+	@echo Available targets:
+	@echo   install            - Create the environment, install the project, and install pre-commit hooks
+	@echo   create-env         - Create the local virtual environment with Python $(PYTHON_VERSION)
+	@echo   install-project    - Sync the project and its dependencies with uv.lock
+	@echo   update-project     - Upgrade the dependencies in uv.lock and sync
+	@echo   install-pre-commit - Install the pre-commit hooks
+	@echo   test               - Run the test suite without slow tests; pass PYTEST_ARGS for more
+	@echo   test-all           - Run the test suite, slow tests included
+	@echo   pre-commit         - Run the pre-commit checks on all files
+	@echo   version            - Print the version setuptools-scm reads from the git tags
+	@echo   build-wheels       - Build the wheel into $(BUILD_WHEEL_DIR)
+	@echo   install-wheels     - Install the built wheel
+	@echo   build-docker       - Build the Docker image as $(DOCKER_TAG)
+	@echo   run-app            - Run the console entry point; pass ARGS
+	@echo   run-docker         - Run the Docker image; pass ARGS
+	@echo   publish-wheels     - Publish the built wheel
 
 install: create-env install-project install-pre-commit
 
 create-env:
-	$(info MAKE: Initializing environment in .venv ...)
-	$(CREATE_ENV_CMD)
-	$(UV) pip install --upgrade "pip>=24"
+	$(info MAKE: Initializing environment in $(VENV_NAME) ...)
+	$(UV) venv --python $(PYTHON_VERSION) $(VENV_NAME) --seed --clear
 
 install-project:
 	$(info MAKE: Installing project ...)
 	$(UV) sync --refresh
 
-update-deps:
+update-project:
 	$(info MAKE: Updating dependencies ...)
-	$(UV) sync --refresh --upgrade
+	$(UV) sync --upgrade --refresh
 
 install-pre-commit:
-	$(info MAKE: Installing pre-commit hooks...)
+	$(info MAKE: Installing pre-commit hooks ...)
 	$(UV) run pre-commit install
 
 test:
 	$(info MAKE: Running tests ...)
-	$(UV) run pytest tests
+	$(UV) run pytest tests $(PYTEST_ARGS)
+
+test-all:
+	$(info MAKE: Running all tests ...)
+	$(UV) run pytest tests -m "" $(PYTEST_ARGS)
 
 pre-commit:
-	$(info MAKE: Pre-commit hooks check over all files...)
+	$(info MAKE: Pre-commit hooks check over all files ...)
 	$(UV) run pre-commit run --all-files
+
+version:
+	@$(UV) run python -m setuptools_scm
 
 build-wheels:
 	$(UV) build . --out-dir $(BUILD_WHEEL_DIR)
@@ -57,14 +68,15 @@ build-wheels:
 install-wheels:
 	$(UV) pip install $(BUILD_WHEEL_DIR)/*.whl
 
+# The build context has no .git, so the version goes in as a build argument.
 build-docker:
-	docker build -t $(DOCKER_TAG) .
+	docker build --build-arg VERSION=$(shell $(UV) run python -m setuptools_scm) -t $(DOCKER_TAG) .
 
 run-app:
-	$(PYTHON) app/app.py
+	$(UV) run python -m {{ cookiecutter.package_name }} $(ARGS)
 
 run-docker:
-	docker run -p 8501:8501 $(DOCKER_TAG)
+	docker run -it --rm $(DOCKER_TAG) $(ARGS)
 
 publish-wheels:
 	$(UV) publish $(BUILD_WHEEL_DIR)/*
