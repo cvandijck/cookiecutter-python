@@ -28,12 +28,18 @@ Cookiecutter asks for the project details:
 - **Package**: `src/<package>/` with a console entry point (`__main__.py`), logging setup, exit-code errors and a data folder; the version comes from git tags through setuptools-scm.
 - **Tooling**: uv with a lock file, a Makefile (`make help`), and pre-commit hooks for uv-lock, Ruff, ty, gitleaks and file checks.
 - **Tests**: pytest with xdist, a `slow` marker that `make test` skips, and tests for the version, the entry points, the console script and logging.
-- **CI** (GitHub Actions): `checks` on pull requests and `main` (pre-commit, tests, wheel build); a weekly run on newer Python versions; Dependabot updates for Actions and `uv.lock` in one weekly PR.
+- **CI** (GitHub Actions): `checks` on pull requests and `main` (pre-commit, tests, wheel build); a weekly run on newer Python versions; a Docker image build when its files change, and weekly; Dependabot updates for Actions, `uv.lock` and the Docker base image in one weekly PR.
 - **Releases**: a **Tag release** workflow you run from the Actions tab, and a **Release** workflow that refuses a tag without its CHANGELOG section, runs the full checks, builds once and publishes a GitHub release with the changelog section as notes (and PyPI, when chosen). See `docs/releasing.md` in the generated project.
 - **Docker**: a uv-based image built from `uv.lock`, running the console script as an unprivileged user.
-- **Agent and team workflow**: `AGENTS.md` (issues, branch names, Conventional Commits, pull requests, merging instead of rebasing), `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`, `docs/agents/`, and Claude Code skills: `next` (pick the session's work), `wrap-up` (record what a session settled) and `auto-review` (review a pull request against the standards and its issue).
+- **Agent and team workflow**: `AGENTS.md` (issues, branch names, Conventional Commits, pull requests, merging instead of rebasing), `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`, `docs/agents/`, and Claude Code skills: `next` (pick the session's work), `wrap-up` (record what a session settled) and `auto-review` (review a pull request against the standards and its issue, and for a refactor it calls for).
 
 ## After generating
+
+The agent workflow grills you on new issues with the `grilling` and `domain-modeling` skills of the [`mattpocock-skills`](https://github.com/mattpocock/skills) plugin. Install it once in Claude Code:
+
+```console
+claude plugins install mattpocock-skills
+```
 
 Set up the GitHub repository once, as "One-time setup on GitHub" in the generated `docs/releasing.md` lists: a ruleset that requires the `checks` status on `main`, the issue labels, and, with `publish_to_pypi`, the PyPI trusted publisher and its `pypi` environment.
 

@@ -1,5 +1,7 @@
 # The package and its locked runtime dependencies, installed with uv; dev tools stay out.
-FROM ghcr.io/astral-sh/uv:python{{ cookiecutter.minimal_python_version }}-bookworm-slim
+# Dependabot bumps the uv version, and with it the Python patch release and Debian packages; the
+# Python minor version is `requires-python`'s and stays.
+FROM ghcr.io/astral-sh/uv:0.14.0-python{{ cookiecutter.minimal_python_version }}-trixie-slim
 
 WORKDIR /app
 

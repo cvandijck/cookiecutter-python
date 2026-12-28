@@ -30,11 +30,14 @@ Before opening the pull request, check each doc against the change and include a
 
 The PR description does not list which docs changed; the diff shows that.
 
+When several pull requests for one milestone are made in parallel, and the owner agrees, each leaves `CHANGELOG.md` alone, so they do not conflict, and puts its entry in a "Changelog" section of its description. Once they are merged, a separate pull request adds all the entries under `## [Unreleased]`, before the release pull request.
+
 ## Review
 
-- Comments that start with **Auto-review (Claude)** are the agent's own, posted under the owner's account by `.claude/skills/auto-review/SKILL.md`, which also says how to read their replies, reactions and thread status. A **Standards** comment reports a fix already pushed; a **Choice** comment waits for the owner.
+- Comments that start with **Auto-review (Claude)** are the agent's own, posted under the owner's account by `.claude/skills/auto-review/SKILL.md`, which also says how to read their replies, reactions and thread status. An **Unverified decision** comment and a **Refactor** comment wait for the owner; fixes of standards breaches are only counted in the review body.
 - Act on a review only once it is submitted; comments in a pending review may still change. While the owner has a pending review on the PR, replies can't be posted either: agents post as the owner, and GitHub allows one pending review per user.
-- Act on an owner's reply in a thread, or on a 👍 on a Choice comment, which confirms its proposal: change the code, explain, or leave it. A thread without either stays as it is, also when its comment arrives as a pull request event. So does a thread the owner resolved: the code is good as it is now.
+- Act on an owner's reply in a thread, or on a 👍 on one of these comments, which confirms its proposal: change the code, file the follow-up issue, explain, or leave it. A thread without either stays as it is, also when its comment arrives as a pull request event. So does a thread the owner resolved: the code is good as it is now.
 - Answer every review comment in its own thread once it is handled: what was done, with the commit, or what was decided and why. A question gets its answer there too.
-- Never resolve a review thread, your own or the reviewer's. The reviewer resolves it once they have checked the change.
+- A comment the owner decides in chat is closed there: record the decision in its thread, make the change it asks for, if any, and then resolve the thread. An answer to another question, or silence, is no decision.
+- Leave every other review thread for the reviewer to resolve, your own included, once they have checked the change.
 - Challenge review comments the way you would a spec or a design: when a request looks wrong, costly, or at odds with the code, an ADR or an earlier decision, say so in its thread with your reasoning and a recommended alternative, and wait for the owner's answer before acting on that comment. Handle the other comments meanwhile. When the disagreement needs more than one exchange, grill the owner on it (see "Grilling sessions" in `AGENTS.md`).

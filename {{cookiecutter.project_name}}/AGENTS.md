@@ -6,7 +6,7 @@ Shared guidance for coding agents working in this repository.
 
 Issues and specs live in GitHub Issues. Use the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
-To create or refine an issue, grill the owner with the `grilling` skill first (`domain-modeling` when it touches the glossary or an ADR), and write the issue from what that session settles, in the structure under "Issue body" in `docs/agents/issue-tracker.md`.
+To create or refine an issue, grill the owner with the `mattpocock-skills:grilling` skill first (and `mattpocock-skills:domain-modeling` when it touches the glossary or an ADR), and write the issue from what that session settles, in the structure under "Issue body" in `docs/agents/issue-tracker.md`.
 
 - `ready` means the spec is settled and the issue can be implemented; priority and milestone do not gate it. When a refinement settles the spec, set `ready` yourself.
 - End every refinement with a suggested priority (importance: `priority:high`, `priority:medium` or `priority:low`) and milestone (timing), each with your reasoning. Apply them once the owner agrees.
@@ -19,6 +19,16 @@ Prefer one issue or pull request per session. When the owner clearly wants a sma
 - With no task named ("what's next"), follow `.claude/skills/next/SKILL.md`.
 - When the owner ends the session ("wrap up"), follow `.claude/skills/wrap-up/SKILL.md`.
 
+## Working economically
+
+Everything read or printed stays in the conversation and is read again at every later step, so long sessions and long output cost the most.
+
+- Take paths from a listing or a search instead of guessing them.
+- Open the part of a file you need when you know where it is. When you don't, read the whole file: one full read costs less than several narrow searches.
+- Run the test suite with `make test-quiet`. It leaves out the line per passing test and still shows each failure; `make test` shows a long comparison in full. Both take `PYTEST_ARGS`, such as `PYTEST_ARGS='-k logging'`.
+- Select the fields you need from `gh api` with `--jq`.
+- When an issue is done and the next one is unrelated, suggest a new session before starting it. First put what was decided in the issue or pull request.
+
 ## Domain docs
 
 This is a single-context repo; domain docs live at the root (`GLOSSARY.md`) and in `docs/adr/`. See `docs/agents/domain.md`.
@@ -26,6 +36,8 @@ This is a single-context repo; domain docs live at the root (`GLOSSARY.md`) and 
 ## Repository skills
 
 - `.claude/skills/{{ cookiecutter.package_name }}/SKILL.md` for the repository's architecture: where each concern lives.
+
+The `mattpocock-skills:` skills named in this file come from the `mattpocock-skills` Claude Code plugin (`claude plugins install mattpocock-skills`). When it is not installed, say so to the owner, and follow "Grilling sessions" below without it.
 
 ## Branch names
 
@@ -54,11 +66,17 @@ When you mention an issue or a pull request to the owner, in chat, a comment, a 
 
 ## Challenge before complex changes
 
-When a request turns out to need a complex or invasive change, stop and challenge the owner before building it. That covers a workaround for a library limit, new machinery, or a change that reaches well beyond what was asked. Say what the request costs and why, give the simpler alternatives with your recommendation (leaving it as is counts as one), and let the owner decide.
+Challenge how a request is handled, your own approach included. When it causes more change than the owner would expect from how they asked, push back before building it: a workaround for a library limit, new machinery or state, or a small request that spreads over many files. Say what drives the cost, give the simpler alternatives with your recommendation (leaving it as is counts as one), and let the owner decide. A large change can be fine; the owner should choose it knowingly.
+
+This holds at every stage:
+
+- **While grilling**: when an answer or option has a large impact on complexity or on the code, say so with the question, before the owner settles it.
+- **Before implementing**: compare the change you plan with the request.
+- **While implementing**: when the change grows past what you planned or told the owner, stop and raise it then, not in the pull request.
 
 ## Grilling sessions
 
-When grilling the owner (the `grilling` skill or any design interview), ask one question at a time, with your recommended answer, and wait for the reply before the next. Do not batch a round of questions.
+When grilling the owner (the `mattpocock-skills:grilling` skill or any design interview), ask one question at a time, with your recommended answer, and wait for the reply before the next. Do not batch a round of questions.
 
 ## Versioning
 

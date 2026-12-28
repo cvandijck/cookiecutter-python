@@ -6,7 +6,7 @@ Ruff enforces formatting, import order and the lint rules in `pyproject.toml`, a
 
 ## Consistency
 
-Prefer consistency over local convenience. When a choice would make one part behave differently from its peers, take the option that matches the rest of the code, even when that means revisiting an earlier decision, an ADR or an issue's spec. Say what it overturns: in the pull request's "Beyond the issue", in a Choice comment, and in a new or amended ADR when an ADR is involved. An inconsistency kept on purpose needs a stated reason.
+Prefer consistency over local convenience. When a choice would make one part behave differently from its peers, take the option that matches the rest of the code, even when that means revisiting an earlier decision, an ADR or an issue's spec. Say what it overturns: in the pull request's "Beyond the issue", in an Unverified decision comment, and in a new or amended ADR when an ADR is involved. An inconsistency kept on purpose needs a stated reason.
 
 ## Language
 
@@ -72,6 +72,7 @@ Name functions and methods, private helpers included, verb-noun: the verb says w
 These keep their own shapes:
 
 - **Booleans**, including functions that return one, read as a yes/no question: `is_empty`, `has_header`, `is_port_in_use(port)`.
+- **Parameters that take a function** are named like a function, verb first: `get_report_title`. When the function answers a yes/no question, add `_func`, so the name doesn't read as the flag itself: `is_included_func`.
 - **Copy-or-share flags**: a flag that chooses between copying and sharing data is `copy: bool`, with NumPy's rule: `True` always copies, `False` always shares or raises `ValueError`.
 - **Library names**: when a method or term means what it means in a library the project builds on, reuse that library's name, and its behavior with it: readers already know both. A reused name wins over the verb-noun rule.
 - **Properties and attributes** are nouns: `report.title`, `config.num_workers`.
@@ -114,10 +115,30 @@ Write a function body for reading, in steps. A body that does several things in 
 
 ## Tests
 
-- Use pytest. Test critical paths and common edge cases: empty input, invalid values, large data.
+Tests are pytest tests. The suite stays small enough that each test earns its upkeep.
+
+**What to test where:**
+
+- **Library code**: unit tests. Mistakes there are silent, and the inputs are clear.
+- **Code that connects parts**, such as the console script or an app: integration tests through its entry point, with real objects. A stand-in can hide the bug between two parts.
+- **The whole program from the outside**: a few tests, each guarding a connection that broke before or would hurt most.
+
+**When to add a test:**
+
+- Name the plausible bug it would catch. Without one, leave the test out.
+- Test a behavior once, at the lowest level where it can really break.
+- Extend or replace an existing test before adding one, and delete the tests a change makes redundant.
+- A bug fix gets one test that fails without the fix.
+- Constants, styling and generated markup go untested, unless the markup carries logic.
+- File formats, calculations and anything else that could silently give wrong results get more tests, edge cases included: nobody would notice the mistake otherwise.
+
+Existing tests follow these rules when their code changes.
+
+**How to write one:**
+
 - Keep each test independent and focused on one behavior; share setup through fixtures.
 - Put shared builders in `tests/utils.py`. When a second test file needs the same setup, move it there rather than copying it, and never import a helper from another test module.
-- Build objects through their constructors. Don't make one with `object.__new__` and set its private fields by hand.
+- Build objects through their constructors. Don't make one with `object.__new__` and set its private fields by hand: every field the class gains then has to be copied into each test.
 - Test through the public interface; a private helper that needs its own tests should probably be public or in its own module.
 - Mark tests that take more than a few seconds `@pytest.mark.slow`: `make test` skips them, `make test-all` and CI on `main` run them.
 - Add a test comment or docstring only when the scenario isn't obvious from the test name.

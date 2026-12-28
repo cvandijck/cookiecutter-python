@@ -45,6 +45,8 @@ A release is a `v*` tag on a commit on `main`. Pushing the tag is the approval: 
    Running **Tag release** tags whatever is at the head of `main`, so run it right after merging the release PR.
 4. Once the **Release** workflow has succeeded, close the version's milestone (Issues → Milestones → Close, or `gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed`). The next milestone becomes the current one.
 
+If the **Release** workflow fails before it publishes anything, fix the cause on `main`, delete the tag and run **Tag release** again with the same version. Once anything is published, release a patch version with the fix or the revert instead; don't move or delete a published version tag. A cloud session can't delete a tag; the owner does it on the tags page.
+
 For a release candidate, tag `vX.Y.Z-rc.N` instead. It uses the `## [X.Y.Z]` section as its notes, so step 2 is the same; the final `vX.Y.Z` tag later reuses that section.
 
 What the workflow does, in order; a failing step stops everything after it:
@@ -61,7 +63,7 @@ What the workflow does, in order; a failing step stops everything after it:
 
 ## One-time setup on GitHub
 
-- **Ruleset on `main`**: require a pull request and the `checks` status check (from the CI workflow), and block force pushes.
+- **Ruleset on `main`**: require a pull request and the `checks` status check (from the CI workflow), and block force pushes. Don't require the Docker workflow's `image` check: it runs only when the image's files change.
 - **Labels** used by `docs/agents/issue-tracker.md`: `bug`, `enhancement`, `chore`, `documentation`, `needs-refinement`, `ready`, `blocked`, `priority:high`, `priority:medium`, `priority:low`, `on-hold`, `wayfinder:map`.
 - **Tag protection** (optional): a ruleset on `v*` tags so only maintainers can push them, since a tag releases.
 {%- if cookiecutter.publish_to_pypi %}
