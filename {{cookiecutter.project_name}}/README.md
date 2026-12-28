@@ -50,13 +50,14 @@ You need [uv](https://docs.astral.sh/uv/) and `make`.
 
 ```console
 make install   # environment, project and pre-commit hooks
-make test      # tests without the slow ones; make test-all runs them too
+make test      # tests without the slow ones; make test-all runs them too, make test-quiet prints less
 make pre-commit
 make help      # every task
 ```
 
 - How code is written: [CODING_STANDARDS.md](CODING_STANDARDS.md)
 - How issues, branches, commits and pull requests work, for people and agents: [AGENTS.md](AGENTS.md)
+- The agent workflow uses the `mattpocock-skills` Claude Code plugin: `claude plugins install mattpocock-skills`
 - Versions and releases: [docs/releasing.md](docs/releasing.md)
 - Domain terms and decisions: [GLOSSARY.md](GLOSSARY.md), [docs/adr/](docs/adr/)
 
