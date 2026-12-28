@@ -67,7 +67,7 @@ claude plugin marketplace add cvandijck/agent-skills
 claude plugin install way-of-working@cvandijck
 ```
 
-If the install warns that `mattpocock-skills` was not installed, or to use them in cloud sessions, where both plugins are turned on in your claude.ai account instead, see [Install](https://github.com/cvandijck/agent-skills#install).
+For cloud sessions, turn both plugins on in your claude.ai account instead. [Install](https://github.com/cvandijck/agent-skills#install) says how, and what to do when the install warns that `mattpocock-skills` is missing.
 
 ## License
 
