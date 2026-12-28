@@ -18,15 +18,15 @@ help:
 	@echo   install-project    - Sync the project and its dependencies with uv.lock
 	@echo   update-project     - Upgrade the dependencies in uv.lock and sync
 	@echo   install-pre-commit - Install the pre-commit hooks
-	@echo   test               - Run the test suite without slow tests; pass PYTEST_ARGS for more
+	@echo   test               - Run the test suite without slow tests, pass PYTEST_ARGS for more
 	@echo   test-all           - Run the test suite, slow tests included
 	@echo   pre-commit         - Run the pre-commit checks on all files
 	@echo   version            - Print the version setuptools-scm reads from the git tags
 	@echo   build-wheels       - Build the wheel into $(BUILD_WHEEL_DIR)
 	@echo   install-wheels     - Install the built wheel
 	@echo   build-docker       - Build the Docker image as $(DOCKER_TAG)
-	@echo   run-app            - Run the console entry point; pass ARGS
-	@echo   run-docker         - Run the Docker image; pass ARGS
+	@echo   run-app            - Run the console entry point, pass ARGS
+	@echo   run-docker         - Run the Docker image, pass ARGS
 	@echo   publish-wheels     - Publish the built wheel
 
 install: create-env install-project install-pre-commit
