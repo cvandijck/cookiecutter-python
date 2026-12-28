@@ -95,7 +95,7 @@ unfixable = [
 ]
 
 [tool.ruff.lint.mccabe]
-max-complexity = 50
+max-complexity = 15
 
 [tool.ruff.lint.per-file-ignores]
 '__init__.py' = [

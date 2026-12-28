@@ -29,4 +29,4 @@ Ruff's flake8-tidy-imports rules (`banned-api`, `banned-module-level-imports`) i
 
 ## Checks
 
-`make test` runs the suite without slow tests, `make test-all` with them, and `make pre-commit` runs Ruff, ty and the file hooks.
+`make test` runs the suite without slow tests, `make test-quiet` the same with short output, `make test-all` with them, and `make pre-commit` runs Ruff, ty and the file hooks.

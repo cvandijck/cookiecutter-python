@@ -9,7 +9,7 @@ UV = uv
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install create-env install-project update-project install-pre-commit test test-all pre-commit version build-wheels install-wheels build-docker run-app run-docker publish-wheels
+.PHONY: help install create-env install-project update-project install-pre-commit test test-quiet test-all pre-commit version build-wheels install-wheels build-docker run-app run-docker publish-wheels
 
 help:
 	@echo Available targets:
@@ -19,6 +19,7 @@ help:
 	@echo   update-project     - Upgrade the dependencies in uv.lock and sync
 	@echo   install-pre-commit - Install the pre-commit hooks
 	@echo   test               - Run the test suite without slow tests, pass PYTEST_ARGS for more
+	@echo   test-quiet         - Run the same tests, printing only failures and the summary
 	@echo   test-all           - Run the test suite, slow tests included
 	@echo   pre-commit         - Run the pre-commit checks on all files
 	@echo   version            - Print the version setuptools-scm reads from the git tags
@@ -50,6 +51,11 @@ install-pre-commit:
 test:
 	$(info MAKE: Running tests ...)
 	$(UV) run pytest tests $(PYTEST_ARGS)
+
+# Leaves out the line per passing test; -qqq alone does not, as live logging prints one too.
+test-quiet:
+	$(info MAKE: Running tests quietly ...)
+	$(UV) run pytest tests -qqq -o log_cli=false $(PYTEST_ARGS)
 
 test-all:
 	$(info MAKE: Running all tests ...)
