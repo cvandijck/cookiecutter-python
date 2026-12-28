@@ -27,19 +27,31 @@ Take the first rule that gives a candidate:
 
 1. A pull request that needs work: failing checks, a merge conflict, or an owner comment with no answer after it.
 2. The earliest open milestone, when it has no open issues left and no release tag: release it, following "Releasing" in `docs/releasing.md`. The session prepares the release pull request; the owner merges it and pushes the tag, and the milestone is closed once the **Release** workflow has succeeded. A finished milestone that already has its tag only needs closing. A finished milestone is released before the next one's work starts.
-3. A `ready` issue in the earliest open milestone: the milestone is what the owner decided to do next, priority included. Rank by `priority:high`, then `priority:medium`, then `priority:low`, then no priority.
-4. With nothing `ready` in that milestone: its `needs-refinement` issue that rule 3's ranking puts first, to refine with the owner. Refining the next milestone comes before implementing a later one; the owner can still choose to implement first.
-5. A `ready` issue in a later milestone, earliest milestone first and ranked as in rule 3, then one without a milestone.
-6. The `needs-refinement` issue rule 5 would rank first.
+3. No open milestone: plan the next one, following "Plan a milestone" below. The owner decides what comes next before any backlog issue is started.
+4. A `ready` issue in the earliest open milestone: the milestone is what the owner decided to do next, priority included. Rank by `priority:high`, then `priority:medium`, then `priority:low`, then no priority.
+5. With nothing `ready` in that milestone: its `needs-refinement` issue that rule 4's ranking puts first, to refine with the owner. Refining the next milestone comes before implementing a later one; the owner can still choose to implement first.
+6. A `ready` issue in a later milestone, earliest milestone first and ranked as in rule 4, then one without a milestone.
+7. The `needs-refinement` issue rule 6 would rank first.
 
 A pull request labelled `on-hold` is set aside: it is never a candidate, whatever its checks, conflicts or comments. A merge conflict counts as needs work on any other pull request, also on one that waits on the owner. Without one, a pull request waiting on the owner's review or merge is the owner's work, not the session's.
 
 ## 3. Answer
 
-- **Recommended:** the item, one sentence on why, and its opening line, such as "Implement #222", "Refine #213", "Release 0.9.0" or "Address the review on #227".
+- **Recommended:** the item, one sentence on why, and its opening line, such as "Implement #222", "Refine #213", "Release 0.9.0", "Plan milestone 0.13.0" or "Address the review on #227". For a milestone to plan, include the proposal.
 - **Alternatives:** the next two candidates, each with its opening line.
 - **Waiting on you:** pull requests to review or merge.
 - **On hold:** each `on-hold` pull request, in one line.
 - **Dependency updates:** each open Dependabot pull request with its concerns and their evidence, or, with no concern, a suggestion to merge it.
 
 Then wait for the owner's pick.
+
+## Plan a milestone
+
+Propose one milestone from the backlog:
+
+- **Theme:** what the release is about, in one sentence. Build it around the issue that rule 4's ranking puts first among the `ready` ones, or among the `needs-refinement` ones when none is `ready`.
+- **Issues:** that issue, the ones it unblocks or that share its theme, and small independent ones that can drop out. Give each its status, priority and reason, and list them in working order, blockers first.
+- **Left out:** the issues the owner might expect in it, each with the reason.
+- **Version:** from "Choosing the next version" in `docs/releasing.md`, applied to those issues.
+
+Once the owner agrees, create the milestone with the theme as its description, and add the issues to it. Then pick again from step 2.
