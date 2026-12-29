@@ -65,9 +65,17 @@ make help      # every task
 
 - How code is written: [CODING_STANDARDS.md](CODING_STANDARDS.md)
 - How issues, branches, commits and pull requests work, for people and agents: [AGENTS.md](AGENTS.md)
-- The agent workflow uses the `mattpocock-skills` Claude Code plugin: `claude plugins install mattpocock-skills`
 - Versions and releases: [docs/releasing.md](docs/releasing.md)
 - Domain terms and decisions: [GLOSSARY.md](GLOSSARY.md), [docs/adr/](docs/adr/)
+
+The agent workflow uses the [`way-of-working`](https://github.com/cvandijck/agent-skills) Claude Code plugin. Install it once per computer; it brings the `mattpocock-skills` plugin along:
+
+```console
+claude plugin marketplace add cvandijck/agent-skills
+claude plugin install way-of-working@cvandijck
+```
+
+For cloud sessions, turn both plugins on in your claude.ai account instead. [Install](https://github.com/cvandijck/agent-skills#install) says how, and what to do when the install warns that `mattpocock-skills` is missing.
 
 ## License
 
