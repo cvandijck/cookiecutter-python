@@ -21,6 +21,8 @@ Cookiecutter asks for the project details:
 | `github_owner`, `url` | The repository the badges, project URLs and changelog links point at. |
 | `license` | BSD-3-Clause, or a restricted use-by-permission license. |
 | `publish_to_pypi` | Adds a PyPI trusted-publishing job to the release workflow. |
+| `publish_docker_image` | Pushes the Docker image to GitHub's registry and Docker Hub on every release, and to Docker Hub as `:main`, for staging, every night that `main` changed. |
+| `dockerhub_owner` | The Docker Hub account the image goes to. Only used with `publish_docker_image`. |
 | `initialize_repo` | Commits the generated project and pushes it to `url`. The project is always made a git repository, because setuptools-scm reads the version from it. |
 
 ## What you get
@@ -28,8 +30,8 @@ Cookiecutter asks for the project details:
 - **Package**: `src/<package>/` with a console entry point (`__main__.py`), logging setup, exit-code errors and a data folder; the version comes from git tags through setuptools-scm.
 - **Tooling**: uv with a lock file, a Makefile (`make help`), and pre-commit hooks for uv-lock, Ruff, ty, gitleaks and file checks.
 - **Tests**: pytest with xdist, a `slow` marker that `make test` skips, and tests for the version, the entry points, the console script and logging.
-- **CI** (GitHub Actions): `checks` on pull requests and `main` (pre-commit, tests, wheel build); a weekly run on newer Python versions; a Docker image build when its files change, and weekly; Dependabot updates for Actions, `uv.lock` and the Docker base image in one weekly PR.
-- **Releases**: a **Tag release** workflow you run from the Actions tab, and a **Release** workflow that refuses a tag without its CHANGELOG section, runs the full checks, builds once and publishes a GitHub release with the changelog section as notes (and PyPI, when chosen). See `docs/releasing.md` in the generated project.
+- **CI** (GitHub Actions): `checks` on pull requests and `main` (pre-commit, tests, wheel build); a weekly run on newer Python versions; a Docker image build when its files change, and weekly (nightly when it is published); Dependabot updates for Actions, `uv.lock` and the Docker base image in one weekly PR.
+- **Releases**: a **Tag release** workflow you run from the Actions tab, and a **Release** workflow that refuses a tag without its CHANGELOG section, runs the full checks, builds once and publishes a GitHub release with the changelog section as notes (and to PyPI and the Docker registries, when chosen). See `docs/releasing.md` in the generated project.
 - **Docker**: a uv-based image built from `uv.lock`, running the console script as an unprivileged user.
 - **Agent and team workflow**: `AGENTS.md` (issues, branch names, Conventional Commits, pull requests, merging instead of rebasing), `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`, `docs/agents/`, and the Claude Code skills of the [`way-of-working`](https://github.com/cvandijck/agent-skills) plugin, which `.claude/settings.json` turns on: `next` (pick the session's work), `wrap-up` (record what a session settled) and `auto-review` (review a pull request against the standards and its issue, and for a refactor it calls for).
 
@@ -44,11 +46,11 @@ claude plugin install way-of-working@cvandijck
 
 For cloud sessions, turn both plugins on in your claude.ai account instead. [Install](https://github.com/cvandijck/agent-skills#install) says how, and what to do when the install warns that `mattpocock-skills` is missing.
 
-Set up the GitHub repository once, as "One-time setup on GitHub" in the generated `docs/releasing.md` lists: a ruleset that requires the `checks` status on `main`, the issue labels, and, with `publish_to_pypi`, the PyPI trusted publisher and its `pypi` environment.
+Set up the GitHub repository once, as "One-time setup on GitHub" in the generated `docs/releasing.md` lists: a ruleset that requires the `checks` status on `main`, the issue labels, and, with `publish_to_pypi`, the PyPI trusted publisher and its `pypi` environment. With `publish_docker_image`, also follow "One-time setup on Docker Hub" there: a repository, a token and two GitHub secrets.
 
 ## Developing the template
 
-The **Run cookiecutter** workflow generates projects with the default options and with PyPI publishing on, then installs, checks, tests and builds each one, and builds and runs its Docker image. To try a change locally:
+The **Run cookiecutter** workflow generates projects with the default options, with PyPI publishing on and with Docker image publishing on, then installs, checks, tests and builds each one, and builds and runs its Docker image. To try a change locally:
 
 ```console
 cookiecutter . --no-input -o ../generated
