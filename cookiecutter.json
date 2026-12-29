@@ -16,6 +16,10 @@
 	"publish_to_pypi": false,
 	"publish_docker_image": false,
 	"dockerhub_owner": "christophevd",
+	"staging_image": [
+		"on every merge",
+		"nightly"
+	],
 	"initialize_repo": false,
 	"__prompts__": {
 		"minimal_python_version": "Minimal Python version (X.Y)",
@@ -23,6 +27,7 @@
 		"publish_to_pypi": "Publish releases to PyPI (trusted publishing)?",
 		"publish_docker_image": "Publish the Docker image to Docker Hub and GitHub's registry?",
 		"dockerhub_owner": "Docker Hub user or organization for the image (unused without publishing)",
+		"staging_image": "When to build the :main image for staging: every merge suits public repositories, nightly saves Actions minutes on private ones (unused without publishing)",
 		"initialize_repo": "Make the first commit and push it to the GitHub url?"
 	}
 }
