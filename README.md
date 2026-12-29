@@ -44,7 +44,7 @@ claude plugin marketplace add cvandijck/agent-skills
 claude plugin install way-of-working@cvandijck
 ```
 
-For cloud sessions, turn both plugins on in your claude.ai account instead. [Install](https://github.com/cvandijck/agent-skills#install) says how, and what to do when the install warns that `mattpocock-skills` is missing.
+For cloud sessions, turn on `way-of-working`, `general` and `mattpocock-skills` in your claude.ai account instead. [Install](https://github.com/cvandijck/agent-skills#install) says how, and what to do when the install warns that `mattpocock-skills` is missing.
 
 Set up the GitHub repository once, as "One-time setup on GitHub" in the generated `docs/releasing.md` lists: a ruleset that requires the `checks` status on `main`, the issue labels, and, with `publish_to_pypi`, the PyPI trusted publisher and its `pypi` environment. With `publish_docker_image`, also follow "One-time setup on Docker Hub" there: a repository, a token and two GitHub secrets.
 
