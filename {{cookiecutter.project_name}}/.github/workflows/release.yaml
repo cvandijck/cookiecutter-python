@@ -1,10 +1,12 @@
-# Release on a v* tag pushed to main: CHANGELOG gate, full checks, then the wheel and sdist{% if cookiecutter.publish_to_pypi %} on
+# Release on a v* tag pushed to main: CHANGELOG gate, full checks, then {% if cookiecutter.publish_docker_image %}the Docker image on GitHub's
+# registry and Docker Hub, and {% endif %}the wheel and sdist{% if cookiecutter.publish_to_pypi %} on
 # PyPI and{% endif %} on a GitHub release. Pushing the tag is the approval: nothing waits for a click.
 # The Tag release workflow (tag_release.yaml) pushes the tag and dispatches this one on it, since a
 # tag pushed with GITHUB_TOKEN starts no workflow. See "Releasing" in docs/releasing.md.
 #
-#   Tag vX.Y.Z        GitHub release{% if cookiecutter.publish_to_pypi %}, PyPI X.Y.Z{% endif %}
-#   Tag vX.Y.Z-rc.N   GitHub prerelease{% if cookiecutter.publish_to_pypi %}, PyPI X.Y.ZrcN (pip skips it unless asked with --pre){% endif %}
+#   Tag vX.Y.Z        GitHub release{% if cookiecutter.publish_to_pypi %}, PyPI X.Y.Z{% endif %}{% if cookiecutter.publish_docker_image %}, image :X.Y.Z and :latest{% endif %}
+#   Tag vX.Y.Z-rc.N   GitHub prerelease{% if cookiecutter.publish_to_pypi %}, PyPI X.Y.ZrcN (pip skips it unless asked with --pre){% endif %}{% if cookiecutter.publish_docker_image %}, image :X.Y.Z-rc.N
+#   Either, when the tag is still main's head: Docker Hub :main too, so staging shows the release{% endif %}
 
 name: Release
 
@@ -25,6 +27,10 @@ concurrency:
 
 env:
   PYTHON_VERSION: "{{ cookiecutter.minimal_python_version }}"
+{%- if cookiecutter.publish_docker_image %}
+  GHCR_IMAGE: ghcr.io/{{ cookiecutter.github_owner.lower() }}/{{ cookiecutter.__project_name_hyphenated }}
+  DOCKERHUB_IMAGE: {{ cookiecutter.dockerhub_owner.lower() }}/{{ cookiecutter.__project_name_hyphenated }}
+{%- endif %}
 {% raw %}
 jobs:
   # First, before anything is built or published: the tag needs its own CHANGELOG section and
@@ -36,6 +42,9 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       prerelease: ${{ steps.version.outputs.prerelease }}
+{%- endraw %}{% if cookiecutter.publish_docker_image %}{% raw %}
+      main-head: ${{ steps.main.outputs.head }}
+{%- endraw %}{% endif %}{% raw %}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -48,12 +57,19 @@ jobs:
           exit 1
 
       - name: Tag is on main
+{%- endraw %}{% if cookiecutter.publish_docker_image %}{% raw %}
+        id: main
+{%- endraw %}{% endif %}{% raw %}
         run: |
           git fetch --no-tags origin main
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "::error::$GITHUB_REF_NAME does not point at a commit on main"
             exit 1
           fi
+{%- endraw %}{% if cookiecutter.publish_docker_image %}{% raw %}
+          if [[ "$(git rev-parse origin/main)" == "$GITHUB_SHA" ]]; then head=true; else head=false; fi
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+{%- endraw %}{% endif %}{% raw %}
 
       - name: Version
         id: version
@@ -121,12 +137,65 @@ jobs:
           name: dist
           path: dist/
           if-no-files-found: error
-{% endraw %}{% if cookiecutter.publish_to_pypi %}{% raw %}
+{% endraw %}{% if cookiecutter.publish_docker_image %}{% raw %}
+  # Pushes the very image that ran the console script, not a second build.
+  image:
+    name: image
+    needs: [changelog, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write # push to GitHub's registry
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # setuptools-scm reads the version from the tag
+
+      - name: Install uv and Python ${{ env.PYTHON_VERSION }}
+        uses: astral-sh/setup-uv@v10.4.2 # no moving major tag after v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+
+      - name: Build the image
+        run: make build-docker
+
+      - name: Run the console script
+        run: docker run --rm {% endraw %}{{ cookiecutter.__project_name_hyphenated }}{% raw %} --version
+
+      # Both logins come before the first push, so that a missing or expired token stops the release
+      # while nothing is published yet.
+      - name: Push the image
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.changelog.outputs.version }}
+          PRERELEASE: ${{ needs.changelog.outputs.prerelease }}
+          MAIN_HEAD: ${{ needs.changelog.outputs.main-head }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          echo "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          tags=("$VERSION")
+          if [[ "$PRERELEASE" == false ]]; then tags+=(latest); fi
+          for image in "$GHCR_IMAGE" "$DOCKERHUB_IMAGE"; do
+            for tag in "${tags[@]}"; do
+              docker tag {% endraw %}{{ cookiecutter.__project_name_hyphenated }}{% raw %} "$image:$tag"
+              docker push "$image:$tag"
+            done
+          done
+          if [[ "$MAIN_HEAD" == true ]]; then
+            docker tag {% endraw %}{{ cookiecutter.__project_name_hyphenated }}{% raw %} "$DOCKERHUB_IMAGE:main"
+            docker push "$DOCKERHUB_IMAGE:main"
+          fi
+{% endraw %}{% endif %}{% if cookiecutter.publish_to_pypi %}{% raw %}
   # Trusted publishing: no token. On PyPI, add this repository, workflow release.yaml and
-  # environment `pypi` as a trusted publisher first (docs/releasing.md).
+  # environment `pypi` as a trusted publisher first (docs/releasing.md).{% endraw %}{% if cookiecutter.publish_docker_image %}
+  # After the image, since an upload to PyPI can't be replaced.{% endif %}{% raw %}
   publish-pypi:
     name: publish-pypi
-    needs: build
+    needs: {% endraw %}{% if cookiecutter.publish_docker_image %}[build, image]{% else %}build{% endif %}{% raw %}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -148,7 +217,7 @@ jobs:
 {% endraw %}{% endif %}{% raw %}
   github-release:
     name: github-release
-    needs: [changelog, build{% endraw %}{% if cookiecutter.publish_to_pypi %}, publish-pypi{% endif %}{% raw %}]
+    needs: [changelog, build{% endraw %}{% if cookiecutter.publish_docker_image %}, image{% endif %}{% if cookiecutter.publish_to_pypi %}, publish-pypi{% endif %}{% raw %}]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

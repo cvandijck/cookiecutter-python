@@ -33,6 +33,8 @@ jobs:
             options: ""
           - name: pypi, restricted license
             options: publish_to_pypi=yes license="Restricted (Use by Permission Only)"
+          - name: docker image
+            options: publish_docker_image=yes
     steps:
       - uses: actions/checkout@v7
 
