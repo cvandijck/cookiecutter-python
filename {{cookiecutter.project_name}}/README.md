@@ -26,6 +26,14 @@ Install the wheel from a [GitHub release]({{ cookiecutter.url }}/releases):
 ```console
 python -m pip install {{ cookiecutter.package_name }}-0.1.0-py3-none-any.whl
 ```
+{%- if cookiecutter.publish_docker_image %}
+
+Or run a release from its Docker image:
+
+```console
+docker run --rm {{ cookiecutter.dockerhub_owner.lower() }}/{{ cookiecutter.__project_name_hyphenated }} --help
+```
+{%- endif %}
 
 ## Getting started
 

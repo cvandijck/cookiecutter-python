@@ -56,16 +56,38 @@ What the workflow does, in order; a failing step stops everything after it:
 | `changelog` | Fails unless the tag points at a commit on `main` and `CHANGELOG.md` has a non-empty `## [X.Y.Z]` section (`scripts/changelog_section.py`). Runs before anything is built. |
 | `checks` | Pre-commit and the full test suite, slow tests included. |
 | `build` | The wheel and the sdist, built once from the tag. |
+{%- if cookiecutter.publish_docker_image %}
+| `image` | Builds the Docker image, runs its console script, and pushes that same image to `ghcr.io/{{ cookiecutter.github_owner.lower() }}/{{ cookiecutter.__project_name_hyphenated }}` and to `{{ cookiecutter.dockerhub_owner.lower() }}/{{ cookiecutter.__project_name_hyphenated }}` on Docker Hub, as `X.Y.Z`, and as `latest` unless it is an `-rc` tag. On Docker Hub also as `main`, when the tag is still the head of `main`. |
+{%- endif %}
 {%- if cookiecutter.publish_to_pypi %}
 | `publish-pypi` | Uploads the wheel and the sdist to PyPI with trusted publishing, in the `pypi` environment. |
 {%- endif %}
 | `github-release` | A GitHub release named "{{ cookiecutter.project_name }} X.Y.Z" with the CHANGELOG section as notes and the wheel and sdist attached; a prerelease for `-rc` tags. |
 
+{% if cookiecutter.publish_docker_image -%}
+## The image for staging
+
+`{{ cookiecutter.dockerhub_owner.lower() }}/{{ cookiecutter.__project_name_hyphenated }}:main` on Docker Hub is the image of `main`, for a staging server to follow. The **Docker** workflow (`.github/workflows/docker.yaml`) builds, tests and pushes it every night that `main` changed. To have it right away, run that workflow by hand on `main`: Actions → **Docker** → Run workflow. GitHub's registry gets releases only.
+
+## One-time setup on Docker Hub
+
+Without it, the nightly **Docker** run fails, and a release fails in its `image` job, before anything is published.
+
+1. On [Docker Hub](https://hub.docker.com/repository/create), create the repository `{{ cookiecutter.__project_name_hyphenated }}` under `{{ cookiecutter.dockerhub_owner.lower() }}` and choose its visibility: with **Public**, anyone can pull the image. The first push would otherwise create it with your account's default visibility.
+2. Create a [personal access token](https://app.docker.com/settings/personal-access-tokens) with **Read & Write** access.
+3. Add two [repository secrets on GitHub]({{ cookiecutter.url }}/settings/secrets/actions): `DOCKERHUB_USERNAME`, the Docker Hub user the token belongs to, and `DOCKERHUB_TOKEN`, the token.
+
+A token can expire. The `image` job then fails at its login: replace the secret and choose **Re-run failed jobs**.
+
+{% endif -%}
 ## One-time setup on GitHub
 
 - **Ruleset on `main`**: require a pull request and the `checks` status check (from the CI workflow), and block force pushes. Don't require the Docker workflow's `image` check: it runs only when the image's files change.
 - **Labels** used by `docs/agents/issue-tracker.md`: `bug`, `enhancement`, `chore`, `documentation`, `needs-refinement`, `ready`, `blocked`, `priority:high`, `priority:medium`, `priority:low`, `on-hold`, `wayfinder:map`.
 - **Tag protection** (optional): a ruleset on `v*` tags so only maintainers can push them, since a tag releases.
+{%- if cookiecutter.publish_docker_image %}
+- **Package visibility**: GitHub may keep a new package private. After the first release, open the `{{ cookiecutter.__project_name_hyphenated }}` package's settings and set it to public if anyone may pull the image without a login.
+{%- endif %}
 {%- if cookiecutter.publish_to_pypi %}
 - **PyPI trusted publisher**: on PyPI, add a (pending) trusted publisher for this repository, workflow `release.yaml`, environment `pypi`. Create the `pypi` environment under Settings → Environments, optionally limited to `v*` tags.
 {%- endif %}
