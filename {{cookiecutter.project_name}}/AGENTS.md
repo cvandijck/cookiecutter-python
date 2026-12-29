@@ -37,7 +37,7 @@ This is a single-context repo; domain docs live at the root (`GLOSSARY.md`) and 
 
 - `.claude/skills/{{ cookiecutter.package_name }}/SKILL.md` for the repository's architecture: where each concern lives.
 
-The `way-of-working:` and `mattpocock-skills:` skills named in this file come from Claude Code plugins; "Development" in `README.md` says how to install them. When one is not installed, say so to the owner. Without `way-of-working`, follow the copy of the skill in `.claude/skills/`, such as `.claude/skills/next/SKILL.md`. Without `mattpocock-skills`, follow "Grilling sessions" below.
+The `way-of-working:` and `mattpocock-skills:` skills named in this file come from Claude Code plugins; "Development" in `README.md` says how to install them. When one is not installed, say so to the owner. Without `way-of-working`, point the owner to those steps instead of improvising the skill. Without `mattpocock-skills`, follow "Grilling sessions" below.
 
 ## Branch names
 
