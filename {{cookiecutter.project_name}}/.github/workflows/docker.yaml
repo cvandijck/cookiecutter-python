@@ -53,7 +53,8 @@ env:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
 {%- endraw %}{% if cookiecutter.publish_docker_image %}
-  # Never cancel a run on main: it may be pushing.
+  # Never cancel a run on main: it may be pushing.{% if on_merge %} Of the merges that wait for it, only the last is
+  # built.{% endif %}
 {%- endif %}{% raw %}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
