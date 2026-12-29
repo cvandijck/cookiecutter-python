@@ -35,6 +35,8 @@ jobs:
             options: publish_to_pypi=yes license="Restricted (Use by Permission Only)"
           - name: docker image
             options: publish_docker_image=yes
+          - name: docker image, nightly
+            options: publish_docker_image=yes staging_image=nightly
     steps:
       - uses: actions/checkout@v7
 

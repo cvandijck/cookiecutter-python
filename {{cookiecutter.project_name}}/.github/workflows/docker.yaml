@@ -1,4 +1,13 @@
-{% if cookiecutter.publish_docker_image -%}
+{%- set on_merge = cookiecutter.publish_docker_image and cookiecutter.staging_image == 'on every merge' -%}
+{%- set nightly = cookiecutter.publish_docker_image and not on_merge -%}
+{% if on_merge -%}
+# Build the Docker image and run its console script, then push that same image to Docker Hub as
+# :main, for staging. Runs on every merge to main, and by hand from the Actions tab (publishes only
+# from main).
+# Pull requests only build and test, and only when the image's own files change: a change in src/
+# that breaks the image shows up in the run on main, before anything is published. Not a required
+# check, since most pull requests don't start it. Versions and :latest are release.yaml's job.
+{%- elif nightly -%}
 # Build the Docker image and run its console script, then push that same image to Docker Hub as
 # :main, for staging. Runs nightly, unless main's head is already published, and by hand from the
 # Actions tab (always builds; publishes only from main).
@@ -14,6 +23,10 @@
 name: Docker
 
 on:
+{%- if on_merge %}
+  push:
+    branches: ["main"]
+{%- endif %}
   pull_request:
     branches: ["main"]
     paths:
@@ -22,8 +35,10 @@ on:
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/docker.yaml"
+{%- if not on_merge %}
   schedule:
-    {% if cookiecutter.publish_docker_image %}- cron: "47 3 * * *" # 03:47 UTC{% else %}- cron: "47 4 * * 1" # Mondays 04:47 UTC{% endif %}
+    {% if nightly %}- cron: "47 3 * * *" # 03:47 UTC{% else %}- cron: "47 4 * * 1" # Mondays 04:47 UTC{% endif %}
+{%- endif %}
   workflow_dispatch:
 
 permissions:
@@ -38,12 +53,13 @@ env:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
 {%- endraw %}{% if cookiecutter.publish_docker_image %}
-  # Never cancel a run on main: it may be pushing.
+  # Never cancel a run on main: it may be pushing.{% if on_merge %} Of the merges that wait for it, only the last is
+  # built.{% endif %}
 {%- endif %}{% raw %}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-{%- endraw %}{% if cookiecutter.publish_docker_image %}{% raw %}
+{%- endraw %}{% if nightly %}{% raw %}
   # Nightly only: skip the build when main's head is already :main, from an earlier run or from a
   # release (release.yaml pushes :main too). Building it again would only restart staging.
   changed:
@@ -75,7 +91,7 @@ jobs:
 {% endraw %}{% endif %}{% raw %}
   image:
     name: image
-{%- endraw %}{% if cookiecutter.publish_docker_image %}{% raw %}
+{%- endraw %}{% if nightly %}{% raw %}
     needs: changed
     # Runs when the check above is skipped (pull request, run by hand) or found a change.
     if: ${{ !cancelled() && (needs.changed.result == 'skipped' || needs.changed.outputs.changed == 'true') }}

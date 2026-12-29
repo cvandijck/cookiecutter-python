@@ -67,11 +67,11 @@ What the workflow does, in order; a failing step stops everything after it:
 {% if cookiecutter.publish_docker_image -%}
 ## The image for staging
 
-`{{ cookiecutter.dockerhub_owner.lower() }}/{{ cookiecutter.__project_name_hyphenated }}:main` on Docker Hub is the image of `main`, for a staging server to follow. The **Docker** workflow (`.github/workflows/docker.yaml`) builds, tests and pushes it every night that `main` changed. To have it right away, run that workflow by hand on `main`: Actions → **Docker** → Run workflow. GitHub's registry gets releases only.
+`{{ cookiecutter.dockerhub_owner.lower() }}/{{ cookiecutter.__project_name_hyphenated }}:main` on Docker Hub is the image of `main`, for a staging server to follow. The **Docker** workflow (`.github/workflows/docker.yaml`) builds, tests and pushes it {% if cookiecutter.staging_image == 'nightly' %}every night that `main` changed. To have it right away, run that workflow by hand on `main`: Actions → **Docker** → Run workflow.{% else %}on every merge to `main`.{% endif %} GitHub's registry gets releases only.
 
 ## One-time setup on Docker Hub
 
-Without it, the nightly **Docker** run fails, and a release fails in its `image` job, before anything is published.
+Without it, the **Docker** run on `main` fails, and a release fails in its `image` job, before anything is published.
 
 1. On [Docker Hub](https://hub.docker.com/repository/create), create the repository `{{ cookiecutter.__project_name_hyphenated }}` under `{{ cookiecutter.dockerhub_owner.lower() }}` and choose its visibility: with **Public**, anyone can pull the image. The first push would otherwise create it with your account's default visibility.
 2. Create a [personal access token](https://app.docker.com/settings/personal-access-tokens) with **Read & Write** access.
