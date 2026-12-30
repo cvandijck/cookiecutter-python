@@ -7,10 +7,14 @@ How agents write, check and follow up a pull request. `AGENTS.md` holds the rule
 Write the PR description in these sections, in this order. A PR is reviewed against its issue: the reviewer checks that the issue's Why is addressed and each of its Done when criteria is met.
 
 - **Summary**: a sentence or two on how the change addresses the issue's Why: whether the problem or goal is resolved, not a list of code changes. End with `Closes #<issue>`.
-- **Done when**: the issue's Done when criteria as a checklist. Tick each criterion that is met, with a short note on how: where in the code, or how it was checked (a test, CI, the UI in a browser with a screenshot). Leave a criterion that is not met unticked and say why.
+- **Done when**: the issue's Done when criteria as a checklist. Tick each criterion that is met, with a short note on how: where in the code, or how it was checked (a test, CI, the UI in a browser). Leave a criterion that is not met unticked and say why.
 - **Beyond the issue**: anything the PR does that the issue's What did not ask for, such as a refactor the change needed or a decision taken during the work. Leave the section out when there is nothing.
 
 An issue written before this structure may call its done section "Acceptance criteria" or "Done when"; use it as the Done when.
+
+### Screenshots
+
+A pull request needs no screenshots: a cloud session cannot upload images to GitHub. Take them to check a visible change, and show them to the owner in the session. Never commit them to the repository, not even temporarily: they stay in its history.
 
 ### Without an issue
 

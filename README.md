@@ -34,11 +34,11 @@ Cookiecutter asks for the project details:
 - **CI** (GitHub Actions): `checks` on pull requests and `main` (pre-commit, tests, wheel build); a weekly run on newer Python versions; a Docker image build when its files change, and weekly (on every merge or nightly when it is published); Dependabot updates for Actions, `uv.lock` and the Docker base image in one weekly PR.
 - **Releases**: a **Tag release** workflow you run from the Actions tab, and a **Release** workflow that refuses a tag without its CHANGELOG section, runs the full checks, builds once and publishes a GitHub release with the changelog section as notes (and to PyPI and the Docker registries, when chosen). See `docs/releasing.md` in the generated project.
 - **Docker**: a uv-based image built from `uv.lock`, running the console script as an unprivileged user.
-- **Agent and team workflow**: `AGENTS.md` (issues, branch names, Conventional Commits, pull requests, merging instead of rebasing), `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`, `docs/agents/`, and the Claude Code skills of the [`way-of-working`](https://github.com/cvandijck/agent-skills) plugin, which `.claude/settings.json` turns on: `next` (pick the session's work), `wrap-up` (record what a session settled) and `auto-review` (review a pull request against the standards and its issue, and for a refactor it calls for).
+- **Agent and team workflow**: `AGENTS.md` (issues, branch names, Conventional Commits, pull requests, merging instead of rebasing), `CODING_STANDARDS.md`, `GLOSSARY.md`, `docs/adr/`, `docs/agents/`, and the Claude Code skills of the [`way-of-working`](https://github.com/cvandijck/agent-skills) plugin, which `.claude/settings.json` turns on: `plan` (plan a new app or a large part of one, from idea to issues), `next` (pick the session's work), `wrap-up` (record what a session settled) and `auto-review` (review a pull request against the standards and its issue, and for a refactor it calls for).
 
 ## After generating
 
-The agent workflow uses the `way-of-working` plugin, and grills you on new issues with the `grilling` and `domain-modeling` skills of the [`mattpocock-skills`](https://github.com/mattpocock/skills) plugin, which it brings along. Install them once per computer, for all projects:
+The agent workflow uses the `way-of-working` plugin, and grills you on smaller plans and issues with the `grilling` and `domain-modeling` skills of the [`mattpocock-skills`](https://github.com/mattpocock/skills) plugin, which it brings along. Install them once per computer, for all projects:
 
 ```console
 claude plugin marketplace add cvandijck/agent-skills
