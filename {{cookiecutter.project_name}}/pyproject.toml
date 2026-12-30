@@ -12,8 +12,8 @@ description = '{{ cookiecutter.short_description }}'
 readme = { file = 'README.md', content-type = 'text/markdown' }
 requires-python = '>={{ cookiecutter.minimal_python_version }}'
 keywords = []
-license = '{% if cookiecutter.license == "BSD-3-Clause" %}BSD-3-Clause{% else %}LicenseRef-Proprietary{% endif %}'
-license-files = ['LICENSE']
+license = '{% if cookiecutter.license.startswith("Restricted") %}LicenseRef-Proprietary{% else %}{{ cookiecutter.license }}{% endif %}'
+license-files = ['LICENSE'{% if cookiecutter.license == "Apache-2.0" %}, 'NOTICE'{% endif %}]
 classifiers = [
     'Development Status :: 3 - Alpha',
     'Intended Audience :: Developers',

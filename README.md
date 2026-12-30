@@ -19,7 +19,7 @@ Cookiecutter asks for the project details:
 | `project_name` | The folder and title. The package name (`package_name`) and the distribution and Docker names (hyphenated) follow from it. |
 | `minimal_python_version` | `requires-python`, Ruff's target, the CI version and the Docker base image. The weekly workflow tests every newer version up to 3.14. |
 | `github_owner`, `url` | The repository the badges, project URLs and changelog links point at. |
-| `license` | BSD-3-Clause, or a restricted use-by-permission license. |
+| `license` | Apache-2.0 (the default), which also adds a `NOTICE` file with the credit others pass on; BSD-3-Clause; or a restricted use-by-permission license. |
 | `publish_to_pypi` | Adds a PyPI trusted-publishing job to the release workflow. |
 | `publish_docker_image` | Pushes the Docker image to GitHub's registry and Docker Hub on every release, and to Docker Hub as `:main`, for staging. |
 | `dockerhub_owner` | The Docker Hub account the image goes to. Only used with `publish_docker_image`. |
