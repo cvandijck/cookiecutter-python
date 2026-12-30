@@ -1,0 +1,3 @@
+{{ cookiecutter.project_name }}
+Copyright {{ cookiecutter.package_release }} {{ cookiecutter.author }}
+{{ cookiecutter.url }}

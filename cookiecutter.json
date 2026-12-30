@@ -10,6 +10,7 @@
 	"github_owner": "cvandijck",
 	"url": "https://github.com/{{ cookiecutter.github_owner }}/{{ cookiecutter.__project_name_hyphenated }}",
 	"license": [
+		"Apache-2.0",
 		"BSD-3-Clause",
 		"Restricted (Use by Permission Only)"
 	],

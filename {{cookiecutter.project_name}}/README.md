@@ -79,4 +79,4 @@ For cloud sessions, turn on `way-of-working`, `general` and `mattpocock-skills` 
 
 ## License
 
-{% if cookiecutter.license == 'BSD-3-Clause' %}BSD 3-Clause; see [LICENSE](LICENSE).{% else %}Restricted: use by permission only; see [LICENSE](LICENSE).{% endif %}
+{% if cookiecutter.license == 'Apache-2.0' %}Copyright {{ cookiecutter.package_release }} {{ cookiecutter.author }}. Apache License 2.0; see [LICENSE](LICENSE). You may use, change and share {{ cookiecutter.project_name }}, also commercially. When you pass it on, or something made from it, include the license and the credit in [NOTICE](NOTICE), and say which files you changed.{% elif cookiecutter.license == 'BSD-3-Clause' %}BSD 3-Clause; see [LICENSE](LICENSE).{% else %}Restricted: use by permission only; see [LICENSE](LICENSE).{% endif %}
