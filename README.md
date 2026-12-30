@@ -38,7 +38,7 @@ Cookiecutter asks for the project details:
 
 ## After generating
 
-The agent workflow uses the `way-of-working` plugin, and plans smaller work and issues with the `grill-with-docs` and `to-tickets` skills of the [`mattpocock-skills`](https://github.com/mattpocock/skills) plugin, which it brings along. Install them once per computer, for all projects:
+The agent workflow uses the `way-of-working` plugin, and grills you on smaller plans and issues with the `grilling` and `domain-modeling` skills of the [`mattpocock-skills`](https://github.com/mattpocock/skills) plugin, which it brings along. Install them once per computer, for all projects:
 
 ```console
 claude plugin marketplace add cvandijck/agent-skills
