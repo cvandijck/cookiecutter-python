@@ -6,11 +6,17 @@ Shared guidance for coding agents working in this repository.
 
 Issues and specs live in GitHub Issues. Use the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
-To create or refine an issue, grill the owner with the `mattpocock-skills:grilling` skill first (and `mattpocock-skills:domain-modeling` when it touches the glossary or an ADR), and write the issue from what that session settles, in the structure under "Issue body" in `docs/agents/issue-tracker.md`.
+To plan a new app or a part of {{ cookiecutter.project_name }} too large for one issue, use the `way-of-working:plan` skill. It does the grilling and the split into issues itself, so the rest of this section's grilling and splitting rules don't apply to it.
+
+To plan smaller work or to create or refine an issue, grill the owner with the `mattpocock-skills:grill-with-docs` skill first, and write the plan or issue from what that session settles. A plan for an issue that is already `ready` still needs grilling on each choice the issue leaves open. An issue follows the structure under "Issue body" in `docs/agents/issue-tracker.md`.
+
+To split an issue or a smaller plan into several issues, use the `mattpocock-skills:to-tickets` skill, and create them once the owner approves the split.
+
+Only the owner can start `grill-with-docs` and `to-tickets`. When one is needed and has not been started, ask the owner to type `/mattpocock-skills:grill-with-docs` or `/mattpocock-skills:to-tickets`, and wait before writing the plan or creating the issues.
 
 - `ready` means the spec is settled and the issue can be implemented; priority and milestone do not gate it. When a refinement settles the spec, set `ready` yourself.
 - End every refinement with a suggested priority (importance: `priority:high`, `priority:medium` or `priority:low`) and milestone (timing), each with your reasoning. Apply them once the owner agrees.
-- Skip the grilling only when the owner says so. "Park it" files the issue as `needs-refinement` with what they gave you; "it needs no refinement" or "mark it ready" sets `ready`, once the body has a Done when section. Ask when it is unclear which they mean. See "Status changes" in `docs/agents/issue-tracker.md`.
+- Skip the grilling only when the owner says so. When you think a step is not needed, ask before leaving it out. "Park it" files the issue as `needs-refinement` with what they gave you; "it needs no refinement" or "mark it ready" sets `ready`, once the body has a Done when section. Ask when it is unclear which they mean. See "Status changes" in `docs/agents/issue-tracker.md`.
 
 ## Sessions
 
