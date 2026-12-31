@@ -55,7 +55,7 @@ Name branches `<type>/<issue>-<short-description>`, for example `fix/25-empty-in
 
 ## Commits and pull requests
 
-How to write the PR description, which docs to check and how to handle review: see `docs/agents/pull-requests.md`.
+Write the PR description with the `way-of-working:pr-description` skill. Which docs to check and how to handle review: see `docs/agents/pull-requests.md`.
 
 - Commit per block of identifiable code: one commit for each coherent unit, such as a module with its tests, a wiring change, a dependency bump or a docs update. Each commit passes `make pre-commit` and says what its block does.
 - Write commit messages as [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): `<type>[(scope)][!]: <description>`, with the types `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`. Mark a breaking change with `!` and a `BREAKING CHANGE:` footer saying what to do, also before `1.0.0`. A commit marked `!` needs a CHANGELOG entry, under Changed or Removed, that starts with **Breaking:** and says what breaks and what users must do.

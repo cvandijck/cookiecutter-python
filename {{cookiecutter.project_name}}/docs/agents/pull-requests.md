@@ -4,13 +4,9 @@ How agents write, check and follow up a pull request. `AGENTS.md` holds the rule
 
 ## Description
 
-Write the PR description in these sections, in this order. A PR is reviewed against its issue: the reviewer checks that the issue's Why is addressed and each of its Done when criteria is met.
+Write it with the `way-of-working:pr-description` skill, which holds the sections and what goes in each. A PR is reviewed against its issue: the reviewer checks that the issue's Why is addressed and each of its Done when criteria is met.
 
-- **Summary**: a sentence or two on how the change addresses the issue's Why: whether the problem or goal is resolved, not a list of code changes. End with `Closes #<issue>`.
-- **Done when**: the issue's Done when criteria as a checklist. Tick each criterion that is met, with a short note on how: where in the code, or how it was checked (a test, CI, the UI in a browser). Leave a criterion that is not met unticked and say why.
-- **Beyond the issue**: anything the PR does that the issue's What did not ask for, such as a refactor the change needed or a decision taken during the work. Leave the section out when there is nothing.
-
-An issue written before this structure may call its done section "Acceptance criteria" or "Done when"; use it as the Done when.
+An issue written before this structure may call its done section "Acceptance criteria"; use it as the Done when.
 
 ### Screenshots
 
@@ -18,7 +14,7 @@ A pull request needs no screenshots: a cloud session cannot upload images to Git
 
 ### Without an issue
 
-A small change, such as a docs fix, may skip the issue. Its Summary then gives the Why itself, and the PR lists its own short Done when criteria, ticked. The owner can still ask for an issue.
+A small change, such as a docs fix, may skip the issue. The owner can still ask for one.
 
 ## Docs
 
@@ -31,8 +27,6 @@ Before opening the pull request, check each doc against the change and include a
 | `GLOSSARY.md` | introduces a domain term or changes what one means (see `domain.md`). |
 | `docs/adr/` | makes a decision that is hard to reverse or that later work must follow (see `domain.md`). |
 | `.claude/skills/{{ cookiecutter.package_name }}/SKILL.md` | adds or moves a file or module that owns a concern. |
-
-The PR description does not list which docs changed; the diff shows that.
 
 When several pull requests for one milestone are made in parallel, and the owner agrees, each leaves `CHANGELOG.md` alone, so they do not conflict, and puts its entry in a "Changelog" section of its description. Once they are merged, a separate pull request adds all the entries under `## [Unreleased]`, before the release pull request.
 
